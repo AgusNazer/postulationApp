@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PostulateApp - Buscador de Empleos</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .tab {
+            background: white;
+            padding: 15px 30px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .tab:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 20px rgba(0,0,0,0.15);
+        }
+        
+        .tab.active {
+            background: #667eea;
+            color: white;
+        }
+        
+        .content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border 0.3s;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        button {
+            background: #667eea;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        button:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+        
+        button.delete {
+            background: #ef4444;
+            padding: 8px 15px;
+        }
+        
+        button.delete:hover {
+            background: #dc2626;
+        }
+        
+        .job-card, .filter-card {
+            background: #f9fafb;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .job-card.new {
+            background: #eff6ff;
+            border-left-color: #3b82f6;
+        }
+        
+        .job-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 8px;
+        }
+        
+        .job-company {
+            color: #6b7280;
+            margin-bottom: 8px;
+        }
+        
+        .job-info {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 10px;
+            font-size: 14px;
+            color: #9ca3af;
+        }
+        
+        .job-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .badge.new {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        
+        .empty {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+        
+        .stats {
+            background: #f0f9ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .stats-number {
+            font-size: 32px;
+            font-weight: 700;
+            color: #1e40af;
+        }
+        
+        .filter-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .filter-info {
+            flex: 1;
+        }
+        
+        .filter-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .toggle {
+            background: #e5e7eb;
+            padding: 8px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        
+        .toggle.active {
+            background: #10b981;
+            color: white;
+        }
+        
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎯 PostulateApp</h1>
+            <p class="subtitle">Encuentra ofertas de trabajo en Computrabajo Argentina</p>
+        </header>
+        
+        <div class="tabs">
+            <div class="tab active" onclick="showTab('jobs')">
+                📋 Ofertas (<span id="jobCount">0</span>)
+            </div>
+            <div class="tab" onclick="showTab('filters')">
+                🔍 Mis Filtros
+            </div>
+            <div class="tab" onclick="showTab('search')">
+                ➕ Buscar Ahora
+            </div>
+        </div>
+        
+        <!-- TAB: OFERTAS -->
+        <div id="jobs-tab" class="content">
+            <div class="stats">
+                <div class="stats-number" id="newJobCount">0</div>
+                <div>ofertas nuevas sin leer</div>
+            </div>
+            
+            <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+                <button onclick="markAllAsRead()">
+                    ✓ Marcar todas como leídas
+                </button>
+                <button onclick="exportToCSV()" style="background: #10b981;">
+                    📥 Exportar a CSV
+                </button>
+            </div>
+            
+            <div id="jobsList"></div>
+        </div>
+        
+        <!-- TAB: FILTROS -->
+        <div id="filters-tab" class="content hidden">
+            <h2 style="margin-bottom: 20px;">Crear Nuevo Filtro</h2>
+            
+            <div class="form-group">
+                <label>Nombre del filtro *</label>
+                <input type="text" id="filterName" placeholder="ej: Backend Senior Argentina">
+            </div>
+            
+            <div class="form-group">
+                <label>Palabras clave requeridas (separadas por coma)</label>
+                <input type="text" id="filterRequired" placeholder="ej: .net, node.js, postgresql">
+                <small style="color: #666; font-size: 12px;">La oferta debe tener AL MENOS UNA de estas palabras</small>
+            </div>
+            
+            <div class="form-group">
+                <label>Palabras excluidas (separadas por coma)</label>
+                <input type="text" id="filterExcluded" placeholder="ej: fullstack, java, trainee">
+                <small style="color: #666; font-size: 12px;">Si tiene CUALQUIERA de estas, se descarta</small>
+            </div>
+            
+            <div class="form-group">
+                <label>Ubicaciones permitidas (separadas por coma)</label>
+                <input type="text" id="filterLocations" placeholder="ej: argentina, remoto, latam">
+                <small style="color: #666; font-size: 12px;">Opcional: deja vacío para cualquier ubicación</small>
+            </div>
+            
+            <button onclick="createFilter()">➕ Crear Filtro</button>
+            
+            <hr style="margin: 30px 0; border: none; border-top: 2px solid #e5e7eb;">
+            
+            <h2 style="margin-bottom: 20px;">Mis Filtros Activos</h2>
+            <div id="filtersList"></div>
+        </div>
+        
+        <!-- TAB: BUSCAR -->
+        <div id="search-tab" class="content hidden">
+            <h2 style="margin-bottom: 20px;">Buscar Ofertas Manualmente</h2>
+            
+            <p style="background: #f0f9ff; padding: 15px; border-radius: 8px; margin-bottom: 20px; color: #1e40af;">
+                ℹ️ Esta búsqueda utilizará todos tus <strong>filtros activos</strong>. 
+                Las ofertas que cumplan los criterios se guardarán automáticamente.
+            </p>
+            
+            <button onclick="manualSearch()" style="width: 100%; padding: 20px; font-size: 16px;">
+                🔍 Buscar Ofertas Ahora
+            </button>
+            
+            <div id="searchResult" style="margin-top: 20px;"></div>
+        </div>
+    </div>
+
+    <script>
+        // Estado global
+        let currentTab = 'jobs';
+        
+        // Cambiar de tab
+        function showTab(tab) {
+            currentTab = tab;
+            
+            // Ocultar todos los tabs
+            document.querySelectorAll('.content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+            
+            // Mostrar tab seleccionado
+            document.getElementById(`${tab}-tab`).classList.remove('hidden');
+            event.target.classList.add('active');
+            
+            // Cargar datos
+            if (tab === 'jobs') loadJobs();
+            if (tab === 'filters') loadFilters();
+        }
+        
+        // Cargar ofertas
+        async function loadJobs() {
+            const list = document.getElementById('jobsList');
+            list.innerHTML = '<div class="loading">Cargando ofertas...</div>';
+            
+            try {
+                const res = await fetch('/api/jobs');
+                const data = await res.json();
+                
+                document.getElementById('jobCount').textContent = data.jobs.length;
+                document.getElementById('newJobCount').textContent = data.newCount;
+                
+                if (data.jobs.length === 0) {
+                    list.innerHTML = '<div class="empty">No hay ofertas guardadas. Crea un filtro para empezar.</div>';
+                    return;
+                }
+                
+                list.innerHTML = data.jobs.map(job => `
+                    <div class="job-card ${job.is_new ? 'new' : ''}">
+                        <div style="display: flex; justify-content: space-between; align-items: start;">
+                            <div>
+                                ${job.is_new ? '<span class="badge new">NUEVO</span>' : ''}
+                                ${job.match_score > 0 ? `<span class="badge" style="background: #d1fae5; color: #065f46; margin-left: 5px;">⭐ ${job.match_score} matches</span>` : ''}
+                            </div>
+                        </div>
+                        <div class="job-title">${job.title}</div>
+                        <div class="job-company">🏢 ${job.company}</div>
+                        <div class="job-info">
+                            <span>📍 ${job.location}</span>
+                            <span>💰 ${job.salary}</span>
+                            <span>📅 ${job.posted_date}</span>
+                        </div>
+                        <div class="job-actions">
+                            <button onclick="window.open('${job.url}', '_blank')">Ver Oferta</button>
+                            ${job.is_new ? `<button onclick="markAsRead(${job.id})">Marcar como leída</button>` : ''}
+                            <button class="delete" onclick="deleteJob(${job.id})">Eliminar</button>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (err) {
+                list.innerHTML = '<div class="empty">Error al cargar ofertas</div>';
+            }
+        }
+        
+        // Marcar como leída
+        async function markAsRead(id) {
+            await fetch(`/api/jobs/${id}/read`, { method: 'PUT' });
+            loadJobs();
+        }
+        
+        // Marcar todas como leídas
+        async function markAllAsRead() {
+            await fetch('/api/jobs/read-all', { method: 'PUT' });
+            loadJobs();
+        }
+        
+        // Eliminar oferta
+        async function deleteJob(id) {
+            if (!confirm('¿Eliminar esta oferta?')) return;
+            await fetch(`/api/jobs/${id}`, { method: 'DELETE' });
+            loadJobs();
+        }
+        
+        // Cargar filtros
+        async function loadFilters() {
+            const list = document.getElementById('filtersList');
+            list.innerHTML = '<div class="loading">Cargando filtros...</div>';
+            
+            try {
+                const res = await fetch('/api/filters');
+                const filters = await res.json();
+                
+                if (filters.length === 0) {
+                    list.innerHTML = '<div class="empty">No tienes filtros. Crea uno arriba.</div>';
+                    return;
+                }
+                
+                list.innerHTML = filters.map(filter => `
+                    <div class="filter-card">
+                        <div class="filter-item">
+                            <div class="filter-info">
+                                <div class="job-title">${filter.name}</div>
+                                ${filter.required_keywords ? `<div style="color: #10b981; font-size: 14px; margin: 5px 0;">✓ Requiere: ${filter.required_keywords}</div>` : ''}
+                                ${filter.excluded_keywords ? `<div style="color: #ef4444; font-size: 14px; margin: 5px 0;">✗ Excluye: ${filter.excluded_keywords}</div>` : ''}
+                                ${filter.locations ? `<div class="job-company">📍 ${filter.locations}</div>` : ''}
+                            </div>
+                            <div class="filter-actions">
+                                <div class="toggle ${filter.is_active ? 'active' : ''}" 
+                                     onclick="toggleFilter(${filter.id}, ${filter.is_active})">
+                                    ${filter.is_active ? '✓ Activo' : '✗ Inactivo'}
+                                </div>
+                                <button class="delete" onclick="deleteFilter(${filter.id})">Eliminar</button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (err) {
+                list.innerHTML = '<div class="empty">Error al cargar filtros</div>';
+            }
+        }
+        
+        // Crear filtro
+        async function createFilter() {
+            const name = document.getElementById('filterName').value.trim();
+            const required_keywords = document.getElementById('filterRequired').value.trim();
+            const excluded_keywords = document.getElementById('filterExcluded').value.trim();
+            const locations = document.getElementById('filterLocations').value.trim();
+            
+            if (!name) {
+                alert('Ingresa un nombre para el filtro');
+                return;
+            }
+            
+            try {
+                await fetch('/api/filters', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, required_keywords, excluded_keywords, locations })
+                });
+                
+                document.getElementById('filterName').value = '';
+                document.getElementById('filterRequired').value = '';
+                document.getElementById('filterExcluded').value = '';
+                document.getElementById('filterLocations').value = '';
+                loadFilters();
+                alert('✅ Filtro creado exitosamente');
+            } catch (err) {
+                alert('Error al crear filtro');
+            }
+        }
+        
+        // Activar/desactivar filtro
+        async function toggleFilter(id, currentState) {
+            await fetch(`/api/filters/${id}/toggle`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ is_active: !currentState })
+            });
+            loadFilters();
+        }
+        
+        // Eliminar filtro
+        async function deleteFilter(id) {
+            if (!confirm('¿Eliminar este filtro?')) return;
+            await fetch(`/api/filters/${id}`, { method: 'DELETE' });
+            loadFilters();
+        }
+        
+        // Búsqueda manual
+        async function manualSearch() {
+            const result = document.getElementById('searchResult');
+            
+            result.innerHTML = '<div class="loading">🔍 Buscando ofertas en Computrabajo Argentina...<br>Esto puede tomar 10-30 segundos...</div>';
+            
+            try {
+                const res = await fetch('/api/search', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                
+                const data = await res.json();
+                
+                if (!data.success) {
+                    result.innerHTML = `<div class="empty">❌ ${data.error}</div>`;
+                    return;
+                }
+                
+                result.innerHTML = `
+                    <div class="stats">
+                        <div style="display: flex; gap: 30px; justify-content: center;">
+                            <div>
+                                <div class="stats-number" style="color: #10b981;">${data.savedCount}</div>
+                                <div>✅ Guardadas</div>
+                            </div>
+                            <div>
+                                <div class="stats-number" style="color: #ef4444;">${data.filteredCount}</div>
+                                <div>🚫 Filtradas</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                if (data.savedCount > 0) {
+                    setTimeout(() => {
+                        showTab('jobs');
+                        loadJobs();
+                    }, 2000);
+                }
+            } catch (err) {
+                result.innerHTML = '<div class="empty">❌ Error al buscar ofertas</div>';
+            }
+        }
+        
+        // Exportar a CSV
+        async function exportToCSV() {
+            try {
+                const res = await fetch('/api/export/csv');
+                const data = await res.json();
+                
+                if (data.success) {
+                    alert(`✅ Archivo CSV creado: ${data.filename}\n📊 ${data.count} ofertas exportadas`);
+                    // Descargar automáticamente
+                    window.open(data.downloadUrl, '_blank');
+                }
+            } catch (err) {
+                alert('Error al exportar CSV');
+            }
+        }
+        
+        // Cargar ofertas al inicio
+        loadJobs();
+        
+        // Actualizar contador cada 30 segundos
+        setInterval(() => {
+            if (currentTab === 'jobs') {
+                loadJobs();
+            }
+        }, 30000);
+    </script>

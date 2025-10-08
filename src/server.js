@@ -241,7 +241,7 @@ app.use((req, res) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`🚀 Servidor corriendo en http://localhost:${PORT}`);
+  console.log(`🚀 Servidor corriendo en https://postulationapp.onrender.com${PORT}`);
   console.log(`⏰ Búsqueda automática programada todos los días a las 9:00 AM`);
-  console.log(`📊 Dashboard disponible en http://localhost:${PORT}`);
+  console.log(`📊 Dashboard disponible en https://postulationapp.onrender.com${PORT}`);
 });

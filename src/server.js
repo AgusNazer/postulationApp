@@ -179,6 +179,12 @@ app.post('/api/search', async (req, res) => {
     }
     
     const result = await scraper.searchAndSave(activeFilters);
+     // Mostrar información más completa
+    console.log(`\n📊 RESUMEN:`);
+    console.log(`   🔍 Total encontradas: ${result.totalFound || 0}`);
+    console.log(`   🆕 Nuevas guardadas: ${result.savedCount}`);
+    console.log(`   🚫 Filtradas: ${result.filteredCount}`);
+    console.log(`   ♻️ Duplicadas (ya existían): ${result.duplicateCount || 0}`);
     
     res.json({ 
       success: true, 
@@ -206,26 +212,41 @@ app.get('/api/export/csv', async (req, res) => {
     res.status(500).json({ error: error.message });
   }
 });
+// Agregar esta ruta temporal en server.js para testing
+app.delete('/api/jobs/clear-all', (req, res) => {
+  try {
+    const db = require('./database').db;
+    db.prepare('DELETE FROM jobs').run();
+    res.json({ success: true, message: 'Todas las ofertas eliminadas' });
+    console.log('ofertas borradas');
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
 
 // ==================== BÚSQUEDA AUTOMÁTICA ====================
 
 async function runAutomaticSearch() {
   console.log('\n⏰ Ejecutando búsqueda automática...');
   
-  const activeFilters = filterQueries.getActive.all();
-  
-  if (activeFilters.length === 0) {
-    console.log('⚠️ No hay filtros activos');
-    return;
-  }
-  
-  const result = await scraper.searchAndSave(activeFilters);
-  
-  console.log(`✅ Búsqueda completada: ${result.savedCount} nuevas, ${result.filteredCount} filtradas`);
-  
-  // Exportar automáticamente si hay ofertas nuevas
-  if (result.savedCount > 0) {
-    await exportToCSV();
+  try {
+    const activeFilters = filterQueries.getActive.all();
+    
+    if (activeFilters.length === 0) {
+      console.log('⚠️ No hay filtros activos');
+      return;
+    }
+    
+    const result = await scraper.searchAndSave(activeFilters);
+    
+    console.log(`✅ Búsqueda completada: ${result.savedCount} nuevas, ${result.filteredCount} filtradas`);
+    
+    // Exportar automáticamente si hay ofertas nuevas
+    if (result.savedCount > 0) {
+      await exportToCSV();
+    }
+  } catch (error) {
+    console.error('❌ Error en búsqueda automática:', error);
   }
 }
 
@@ -235,13 +256,15 @@ cron.schedule('0 9 * * *', runAutomaticSearch);
 // También puedes descomentar para testing (cada 30 minutos):
 // cron.schedule('*/30 * * * *', runAutomaticSearch);
 
-// Servir el frontend
-app.use((req, res) => {
+// ==================== SERVIR FRONTEND ====================
+// IMPORTANTE: Este debe ir AL FINAL, después de TODAS las rutas API
+app.get((req, res) => {
   res.sendFile(path.join(__dirname, '../public/index.html'));
 });
 
-app.listen(PORT, () => {
-  console.log(`🚀 Servidor corriendo en https://postulationapp.onrender.com${PORT}`);
+// ==================== INICIAR SERVIDOR ====================
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`🚀 Servidor corriendo en http://localhost:${PORT}`);
   console.log(`⏰ Búsqueda automática programada todos los días a las 9:00 AM`);
-  console.log(`📊 Dashboard disponible en https://postulationapp.onrender.com${PORT}`);
+  console.log(`📊 Dashboard disponible en http://localhost:${PORT}`);
 });

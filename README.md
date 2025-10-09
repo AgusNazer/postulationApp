@@ -60,3 +60,13 @@ npm start - Iniciar servidor en producción
 npm run dev - Iniciar con nodemon (auto-reload)
 
 ⏰ Cambiar horario de búsqueda automática
+
+// Todos los días a las 9:00 AM
+cron.schedule('0 9 * * *', runAutomaticSearch);
+
+// Otros ejemplos:
+// cron.schedule('0 */6 * * *', ...); // Cada 6 horas
+// cron.schedule('*/30 * * * *', ...); // Cada 30 minutos
+
+⚠️ Disclaimer
+Este proyecto es solo para uso educativo y personal. Respeta los términos de servicio de Computrabajo.

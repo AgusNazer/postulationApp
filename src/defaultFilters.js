@@ -10,12 +10,14 @@ function setupDefaultFilters() {
   }
 
   // Filtro principal basado en tus requerimientos
-  const defaultFilter = {
-    name: 'Backend .NET/Node.js - Argentina/Remoto',
-    required_keywords: '.net,node.js,nodejs,postgresql,postgres,react',
-    excluded_keywords: 'fullstack,full stack,java,trainee,junior,.net framework',
-    locations: 'argentina,remoto,remote,latam'
-  };
+const defaultFilter = {
+  name: 'Backend .NET/Node.js - Argentina/Remoto',
+  required_keywords: 'net,node,nodejs,backend,desarrollador,developer, react, sql',
+  excluded_keywords: 'senior',
+  locations: 'argentina,remoto,remote,latam,capital federal,buenos aires'
+  
+};
+
 
   try {
     filterQueries.insert.run(
@@ -30,6 +32,7 @@ function setupDefaultFilters() {
     console.log(`   Palabras clave: ${defaultFilter.required_keywords}`);
     console.log(`   Excluidas: ${defaultFilter.excluded_keywords}`);
     console.log(`   Ubicaciones: ${defaultFilter.locations}`);
+    console.log(defaultFilter);
   } catch (err) {
     console.error('Error creando filtro predeterminado:', err.message);
   }

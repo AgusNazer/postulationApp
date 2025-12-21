@@ -9,7 +9,7 @@ function setupDefaultFilters() {
     return;
   }
 
-  // Filtro principal basado en tus requerimientos
+  // Filtro principal basado en los requerimientos
 const defaultFilter = {
   name: 'Backend .NET/Node.js - Argentina/Remoto',
   required_keywords: 'net,node,nodejs,backend,desarrollador,developer, react, sql',

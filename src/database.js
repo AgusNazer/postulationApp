@@ -3,7 +3,7 @@ const path = require('path');
 
 const db = new Database(path.join(__dirname, '../jobs.db'));
 
-// Crear tabla de ofertas
+// crear tabla de ofertas
 db.exec(`
   CREATE TABLE IF NOT EXISTS jobs (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -22,7 +22,7 @@ db.exec(`
   )
 `);
 
-// Crear tabla de filtros avanzados
+// crear tabla de filtros avanzados
 db.exec(`
   CREATE TABLE IF NOT EXISTS filters (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -35,7 +35,7 @@ db.exec(`
   )
 `);
 
-// Funciones para manejar ofertas
+// ffunciones para manejar ofertas
 const jobQueries = {
   insert: db.prepare(`
     INSERT OR IGNORE INTO jobs (job_id, title, company, location, salary, description, url, posted_date, is_filtered, match_score)
@@ -70,7 +70,7 @@ const jobQueries = {
   `)
 };
 
-// Funciones para manejar filtros
+// funciones para manejar filtros
 const filterQueries = {
   insert: db.prepare(`
     INSERT INTO filters (name, required_keywords, excluded_keywords, locations, is_active)

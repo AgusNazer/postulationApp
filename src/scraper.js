@@ -7,9 +7,9 @@ class ComputrabajoScraper {
     this.baseUrl = 'https://www.computrabajo.com.ar';
   }
 
-  // Verificar si una oferta cumple con los filtros
+  // verificar si una oferta cumple con los filtros
 applyFilters(job, filter) {
-  // Normalizar texto: lowercase + remover puntos y caracteres especiales
+  // normalizar texto: lowercase + remover puntos y caracteres especiales
   const normalize = (text) => {
     return text
       .toLowerCase()
@@ -25,7 +25,7 @@ applyFilters(job, filter) {
 
   console.log('📄 Job normalizado:', { title, location, fullText: fullText.substring(0, 100) });
 
-  // Parsear keywords normalizadas
+  // parsear keywords normalizadas
   const requiredKeywords = filter.required_keywords 
     ? filter.required_keywords.split(',').map(k => normalize(k))
     : [];
@@ -38,7 +38,7 @@ applyFilters(job, filter) {
 
   console.log('🔑 Keywords normalizadas:', { requiredKeywords, excludedKeywords, allowedLocations });
 
-  // Verificar palabras excluidas
+  // verificar palabras excluidas
   if (excludedKeywords.length > 0) {
     for (const keyword of excludedKeywords) {
       if (keyword && fullText.includes(keyword)) {
@@ -48,11 +48,11 @@ applyFilters(job, filter) {
     }
   }
 
-  // Verificar ubicación
+  // verificar ubicacion
 if (allowedLocations.length > 0) {
   const locationMatch = allowedLocations.some(loc => {
     if (!loc) return false;
-    // Buscar en el campo location O en el fullText
+    // buscar en el campo location O en el fullText
     return location.includes(loc) || fullText.includes(loc);
   });
   
@@ -63,7 +63,7 @@ if (allowedLocations.length > 0) {
   console.log(`✅ Ubicación OK`);
 }
 
-  // Contar palabras clave encontradas
+  // contar palabras clave encontradas
   let matchScore = 0;
   const matchedKeywords = [];
   
@@ -75,13 +75,13 @@ if (allowedLocations.length > 0) {
     }
   }
 
-  // Si NO hay palabras requeridas, pasar automáticamente
+  // si NO hay palabras requeridas, pasar automticamente
   if (requiredKeywords.length === 0) {
     console.log('⚠️ Sin keywords requeridas, pasa automáticamente');
     return { pass: true, score: 0, matched: [] };
   }
 
-  // Si hay palabras requeridas, debe tener al menos una
+  // si hay palabras requeridas, debe tener al menos una
   if (matchScore === 0) {
     console.log(`❌ No matchea ninguna keyword`);
     return { pass: false, score: 0, reason: 'No tiene ninguna palabra clave requerida' };
@@ -143,7 +143,7 @@ if (allowedLocations.length > 0) {
           }
         });
 
-        // Pequeña pausa entre requests
+        // pequenia pausa entre requests
         await new Promise(resolve => setTimeout(resolve, 1000));
 
       } catch (error) {
@@ -151,7 +151,7 @@ if (allowedLocations.length > 0) {
       }
     }
 
-    // Eliminar duplicados por job_id
+    // eliminar duplicados por job_id
     const uniqueJobs = Array.from(
       new Map(allJobs.map(job => [job.job_id, job])).values()
     );
@@ -171,7 +171,7 @@ if (allowedLocations.length > 0) {
       let bestMatch = null;
       let passedAtLeastOne = false;
 
-      // Aplicar todos los filtros activos
+      // aplicar todos los filtros activos
       for (const filter of filters) {
       const result = this.applyFilters(job, filter);
       console.log(`Filtro:${filter.name}  pass=${result.pass} | score=${result.score}`);
@@ -185,7 +185,7 @@ if (allowedLocations.length > 0) {
       }
     }
 
-    // ✅ Solo marcar como filtrada si no pasó ningún filtro
+    // solo marcar como filtrada si no pasó ningún filtro
     const isFiltered = !passedAtLeastOne;
 
     try {
@@ -229,7 +229,7 @@ if (allowedLocations.length > 0) {
   async searchAndSave(filters) {
     console.log(`\n🔎 Iniciando búsqueda automática con ${filters.length} filtros activos...`);
     
-    // Términos de búsqueda generales
+    // terminos de busqueda generales
     const searchTerms = ['desarrollador', 'programador', 'developer', 'backend', 'frontend'];
     const jobs = await this.searchJobs(searchTerms, 'argentina');
     
